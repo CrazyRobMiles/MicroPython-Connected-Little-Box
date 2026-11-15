@@ -1,71 +1,102 @@
-version = "2.0.0"
+version = "3.0.0"
+
+from HullOS.script_parser import EXEC, EVAL_JF, JUMP, STOP
+
 
 class Task:
+    """
+    Executes a parsed PythonIsh script one node per engine tick.
 
-    STATE_RUNNING = "Running"
-    STATE_PAUSED = "Paused"
-    STATE_FINISHED = "Finished"
-    STATE_ERROR = "Error"
+    Blocking hardware calls (move, rotate, …) set ctx.pending_wait to a
+    condition callable.  The task transitions to STATE_WAITING and advances
+    no further until the condition returns True, at which point it resumes
+    from the next node.  The condition is first checked on the tick *after*
+    it is set, giving the hardware time to start before we poll it.
+    """
 
-    def display_version(self):
-        self.output("V1.0 Pre-Alpha")
+    STATE_RUNNING  = "running"
+    STATE_WAITING  = "waiting"
+    STATE_PAUSED   = "paused"
+    STATE_FINISHED = "finished"
+    STATE_ERROR    = "error"
 
-    def execute_statement(self,statement):
+    def __init__(self, clb):
+        self.clb       = clb
+        self.state     = self.STATE_FINISHED
+        self.nodes     = []
+        self.ctx       = None
+        self.pc        = 0
+        self.error_msg = ""
+        self.output    = print
 
-        self.output(f"Executing:{statement}")
+    def start(self, nodes, ctx, output=print):
+        self.nodes     = nodes
+        self.ctx       = ctx
+        self.output    = output
+        self.pc        = 0
+        self.error_msg = ""
+        self.ctx.pending_wait = None
+        self.state     = self.STATE_RUNNING
 
-        if statement[0]=='*':
-            command = statement[1:]
-            print(f"Got command:{command}")
-            self.clb.handle_command(command)
-            return
-            
-        if len(statement)<2:
-            self.output(f"Statement:{statemnent} too short")
-            self.state=STATE_ERROR
-            return
+    def stop(self):
+        self.state = self.STATE_FINISHED
 
-
-        command = statement[0:2]
-
-        if command in self.commands:
-            self.commands[command]()
-        else:
-            self.output(f"Command: {command} not found")
-
-    def __init__(self,clb):
-        self.clb = clb
-        self.commands = { 
-            "IV":self.display_version 
-            }
-
-    def start_program(self,program_text,output=print):
-        self.program_text = program_text
-        self.output = output
-        self.prog_pos = 0
-        self.step_count = 0
-        self.state = self.STATE_RUNNING
-
-    def next_statement(self):
-        text = self.program_text
-        start = self.prog_pos
-        end = text.find('\n', start)
-        if end == -1:
-            return text[start:]  # No newline found, return to end
-        return text[start:end]
+    def is_running(self):
+        return self.state in (self.STATE_RUNNING, self.STATE_WAITING)
 
     def update(self):
 
-        self.step_count = self.step_count+1
+        # --- waiting for hardware to finish --------------------------------
+        if self.state == self.STATE_WAITING:
+            if self.ctx.pending_wait and self.ctx.pending_wait():
+                self.ctx.pending_wait = None
+                self.state = self.STATE_RUNNING
+            return
 
-        if self.state == self.STATE_RUNNING:
-            statement = self.next_statement()
-            self.execute_statement(statement)
-            self.prog_pos = self.prog_pos + len(statement) + 1
-            if self.prog_pos>=len(self.program_text):
-                self.state=self.STATE_FINISHED
+        if self.state != self.STATE_RUNNING:
+            return
+
+        if self.pc >= len(self.nodes):
+            self.state = self.STATE_FINISHED
+            return
+
+        node  = self.nodes[self.pc]
+        ntype = node[0]
+
+        try:
+            if ntype == EXEC:
+                exec(node[1], self.ctx.namespace)
+                self.pc += 1
+
+            elif ntype == EVAL_JF:
+                if eval(node[1], self.ctx.namespace):
+                    self.pc += 1
+                else:
+                    self.pc = node[2]
+
+            elif ntype == JUMP:
+                self.pc = node[1]
+
+            elif ntype == STOP:
+                self.state = self.STATE_FINISHED
                 return
 
-    def is_running(self):
-        return self.state == self.STATE_RUNNING
-    
+        except Exception as e:
+            if ntype == EXEC:
+                line_no = node[2]
+                code    = node[1]
+            elif ntype == EVAL_JF:
+                line_no = node[3]
+                code    = node[1]
+            else:
+                line_no = '?'
+                code    = ''
+            self.error_msg = f"line {line_no} '{code}': {e}"
+            self.output(f"[script] Error at {self.error_msg}")
+            self.state = self.STATE_ERROR
+            return
+
+        # If an exec node triggered a hardware wait, park here until done.
+        # Checked on the NEXT tick so hardware has time to start.
+        if self.ctx.pending_wait is not None:
+            self.state = self.STATE_WAITING

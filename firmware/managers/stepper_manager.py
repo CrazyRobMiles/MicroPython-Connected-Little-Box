@@ -295,7 +295,9 @@ class Manager(CLBDeviceManager):
         self.set_status(7203, "Stopped")
 
     def _cmd_moving(self, *args):
-        self.set_status(7204, "moving" if self._moving_any else "stopped")
+        moving = self._moving_any
+        self.set_status(7204, "moving" if moving else "stopped")
+        return moving
 
     # ---------- CLB update loop ----------
 
@@ -308,4 +310,27 @@ class Manager(CLBDeviceManager):
 
             self.state = self.STATE_READY
             self.set_status(7205, "Move complete")
+
+    # ---------- Script integration ----------
+
+    def get_script_wait_conditions(self):
+        """
+        Declare which commands block until the motors stop.
+        The condition lambda is evaluated each engine tick; True = done waiting.
+        """
+        done = lambda: not self._moving_any
+        return {
+            'move':   done,
+            'rotate': done,
+            'arc':    done,
+        }
+
+    def get_script_functions(self):
+        """
+        Provide a quiet moving() predicate for use in script conditions
+        (e.g. while moving():) without the status-message noise of _cmd_moving.
+        """
+        return {
+            'moving': lambda: self._moving_any,
+        }
 
