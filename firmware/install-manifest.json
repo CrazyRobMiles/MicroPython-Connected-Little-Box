@@ -13,7 +13,7 @@
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/NewClock.json"
     },
     "app_manifest.py": {
-      "sha": "c439c0d30662df516248cdaabb4a9a632e9ea5b856f0f345b60b4ea5dd78cca6",
+      "sha": "d71aa8d0edf82df5161e7e00b1480ddcbace8305c8385502ef9e03ea3db422dd",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/app_manifest.py",
       "version": "0.0.0"
     },
@@ -51,24 +51,34 @@
       "version": "0.0.0"
     },
     "HullOS/engine.py": {
-      "sha": "e84ad390dcafe68ba4d45da19431a1f47e2d1f3e006b19ced064cdd90704aab2",
+      "sha": "6e6b5c7ae5677dfa4bf69dd10e0aef114fff14fa04e3a4a9bf330cfecdefa92b",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/HullOS/engine.py",
-      "version": "2.0.0"
+      "version": "3.0.0"
+    },
+    "HullOS/script_context.py": {
+      "sha": "5d363973bb37e42be254be3a0d97a711a5f21dde976a85fb4b07f19d449b41a4",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/HullOS/script_context.py",
+      "version": "1.0.0"
+    },
+    "HullOS/script_parser.py": {
+      "sha": "01b13990c67bba44c19caf3b06b6e221740b6cd331192bbabfac651d773480e6",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/HullOS/script_parser.py",
+      "version": "3.0.0"
     },
     "HullOS/task.py": {
-      "sha": "7c56742ac5e0b437f80fe7ae7550bfebc3e144390bb46593688ef1ce9c498355",
+      "sha": "922d36c6414e0c395c803c77bd60c96d9012642b635d82cc2f01942c18f716ff",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/HullOS/task.py",
-      "version": "2.0.0"
+      "version": "3.0.0"
     },
     "graphics/animations.py": {
-      "sha": "99e31060aaebe1cce224b8f0cd93e74e7aca9e558eb60dd2578e34be7f9acbd3",
+      "sha": "c3ffd1a6561f821ff40d05db6679e9da93be6eb0370cc0c7a212f944488ee909",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/graphics/animations.py",
-      "version": "2.0.0"
+      "version": "2.1.0"
     },
     "graphics/colours.py": {
-      "sha": "9e76a841998ae72d5cd205062776406ba3843ec57f7f82ef95fb0d66328760cd",
+      "sha": "7cde73c8b9eac4ac121f9d3da717bcaa20822cab99004bf82cb3391840b4fc0e",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/graphics/colours.py",
-      "version": "2.0.0"
+      "version": "2.1.0"
     },
     "graphics/coord_map.py": {
       "sha": "ec384906abd6992915a4b2703e3efe9759cabb26d8eb99e1b7d35fa7e0fa5de9",
@@ -81,9 +91,9 @@
       "version": "2.0.0"
     },
     "graphics/frame.py": {
-      "sha": "c7ceda232668dffd0e2688939f52d39fb9f42178e85b315de37f38daefdd7894",
+      "sha": "6d99d993466cc89ed1e3d749aff75d638bb38b313cda69cdf985179adbe2fe58",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/graphics/frame.py",
-      "version": "2.0.0"
+      "version": "2.1.0"
     },
     "graphics/led.py": {
       "sha": "e926a3f9eff89da8417c92d6fc3e82f40cc6c802113a4e89669c397659f4d7fb",
@@ -91,19 +101,29 @@
       "version": "2.0.0"
     },
     "graphics/light_panel.py": {
-      "sha": "0c2ae953b3046c5c5e8af5418a64d2f47176f0e58d59bc320de57b8b6815de1d",
+      "sha": "4cf4000280ed0687addc878c40a43af2ba6d40b2a631c2652527517fc3c61da4",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/graphics/light_panel.py",
-      "version": "2.0.0"
+      "version": "2.1.0"
+    },
+    "graphics/m5stickc_lcd.py": {
+      "sha": "3840cde2951af2d0f0f95e8c433c02eaeb4fce4a616037e4336ca1cf071f8abe",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/graphics/m5stickc_lcd.py",
+      "version": "1.0.0"
     },
     "graphics/sprite.py": {
-      "sha": "96f6de5692f9fbb79df521736180acd513d1b47624d1108534c91242b5cc264d",
+      "sha": "35eddb58ccdd6cd8eb374c1e594e40e770657a3e729e7e0787001c92acfe5ed4",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/graphics/sprite.py",
-      "version": "2.0.0"
+      "version": "2.1.0"
     },
     "graphics/text.py": {
       "sha": "a8fbc0769029b6a1903d0b1b1e95ba788b90f93755bf02295f907b5eca64f51e",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/graphics/text.py",
       "version": "2.0.0"
+    },
+    "lib/mfrc522.py": {
+      "sha": "2c25d9be797cfeeea948f648cef90c10fcc2b3504f6b5b0b90bfc821d3330114",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/lib/mfrc522.py",
+      "version": "0.0.0"
     },
     "lib/ht16k33/ht16k33.py": {
       "sha": "d82449eb81ee5587e264b1c783968422f16c53a01068e184a91d0a154137dfda",
@@ -155,6 +175,16 @@
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/App_lamp_manager.py",
       "version": "2.0.0"
     },
+    "managers/App_qr_display_manager.py": {
+      "sha": "43d18516f695498a7f81998e84ec5e0204de4580770b44b39f04b572415f09b1",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/App_qr_display_manager.py",
+      "version": "1.0.0"
+    },
+    "managers/App_record_player_manager.py": {
+      "sha": "fe1ef24de8934d2bdaabbc0d10154960337681759ec671f21e47ef2489a8e5ea",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/App_record_player_manager.py",
+      "version": "1.3.0"
+    },
     "managers/App_wordsearch_clock_manager.py": {
       "sha": "31d4d3758523e0a448b0aa124658e895629f13a8da395f54fe104b483165ac83",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/App_wordsearch_clock_manager.py",
@@ -176,9 +206,9 @@
       "version": "2.0.0"
     },
     "managers/dfPlayer_manager.py": {
-      "sha": "34f71fc50fad50347cf609012f17d2d4893b9fb1e91ff1c6a50191aa2e422d37",
+      "sha": "82ade963d72415860e5c6827575f089ff5185803edc505821e45329520ce7cad",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/dfPlayer_manager.py",
-      "version": "2.0.0"
+      "version": "2.1.0"
     },
     "managers/display_manager.py": {
       "sha": "367d268f029834227528040d90a653276f36926dc18cd4ea930bfea4ec75ff9a",
@@ -206,13 +236,18 @@
       "version": "1.0.0"
     },
     "managers/hullos_manager.py": {
-      "sha": "04cc755da93f45e433db5ae6daeefab60391150e64a1d795721dff56a0805785",
+      "sha": "fbbd23a4284ae1e97d04a6ab298a6ae0eb9f65fa9ca1915de68031964cc1a25b",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/hullos_manager.py",
-      "version": "2.0.0"
+      "version": "3.0.0"
     },
     "managers/indicator_manager.py": {
       "sha": "2276e5e5e332c0ca56e92ad945a1f9f6dc049eace2cca4ae8976fcab0b56aa8d",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/indicator_manager.py",
+      "version": "1.0.0"
+    },
+    "managers/m5stickc_manager.py": {
+      "sha": "364b835d9911a71be81955378b703fa47d53b574f4eb4258e492fbe1b875408e",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/m5stickc_manager.py",
       "version": "1.0.0"
     },
     "managers/mqtt_manager.py": {
@@ -226,17 +261,27 @@
       "version": "2.0.0"
     },
     "managers/pixel_manager.py": {
-      "sha": "37494719000c69e91aac1d59541cbba76575c9443cbe0f8bfa40007988ab59fd",
+      "sha": "bad3e9f9c0db70b6111b883de6ec445c7dee926501259c0e4614c6b8ece7d6e9",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/pixel_manager.py",
-      "version": "2.0.0"
+      "version": "2.1.0"
+    },
+    "managers/rfid_manager.py": {
+      "sha": "9e2b0f2eb66e2169cc9ced08ad5da0fd7812fbb180019bd177e8b797576f4b87",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/rfid_manager.py",
+      "version": "1.2.0"
     },
     "managers/rotary_encoder_manager.py": {
       "sha": "9a6d13e256d3d2f70ca29bb57cc1b7f18293be18089dc3cfdf06fc6bf0267423",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/rotary_encoder_manager.py",
       "version": "2.0.0"
     },
+    "managers/roverc_manager.py": {
+      "sha": "328ec7d49c21c092b0c14d60f20d8b636dd9ba24c17ffc5730b1c46a3f184f87",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/roverc_manager.py",
+      "version": "1.0.0"
+    },
     "managers/stepper_manager.py": {
-      "sha": "d412846323a0770bdaa21b4c7fb24efc3ff4c2d4dc661047e299dd7b5bd4515a",
+      "sha": "7a9c8ca82986c78bf9c8b1a8d9d73e8a88dfdf25dcbc2ee0899cc2b39ad405ba",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/stepper_manager.py",
       "version": "2.0.0"
     },
@@ -259,6 +304,11 @@
       "sha": "8348b8179260622e70031d996ff76a8120637bce20d0a4a853df33df44acfb8d",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/uart_manager.py",
       "version": "2.0.0"
+    },
+    "managers/unitv_manager.py": {
+      "sha": "7ef833af65b536ebcb0c6c670d01b60c29fdebfbbe02cae625574a2f480a905f",
+      "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/unitv_manager.py",
+      "version": "1.0.0"
     },
     "managers/wifi_manager.py": {
       "sha": "4b0b828017c1a25ac4b9d6ac782a87bd12879f611dbb700e40f1cb6ad3c2a9c4",
