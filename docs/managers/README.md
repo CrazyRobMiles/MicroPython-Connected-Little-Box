@@ -13,6 +13,7 @@ This directory contains documentation for all Connected Little Box (CLB) manager
 - [Blink Manager](blink_manager.md) - GPIO blinking patterns
 - [GPIO Manager](gpio_manager.md) - General I/O pins
 - [Stepper Manager](stepper_manager.md) - Stepper motor control
+- [RoverC Manager](roverc_manager.md) - Mecanum-wheeled M5Stack RoverC robot: drive, slide and spin
 - [Pixel Manager](pixel_manager.md) - NeoPixel LED strip control
 - [Indicator Manager](indicator_manager.md) - Individual NeoPixel indicators with fading and colour sequences
 
@@ -25,6 +26,7 @@ This directory contains documentation for all Connected Little Box (CLB) manager
 - [Tap Manager](tap_manager.md) - Button tap detection (single, double, triple, long-press)
 - [Tilt Manager](tilt_manager.md) - Tilt-sensor gesture detection (tip, pulse, sequence)
 - [HC-SR04 Manager](hcsr04_manager.md) - Ultrasonic distance sensing with threshold crossing events
+- [UnitV Manager](unitv_manager.md) - QR codes and object detections from an M5Stack UnitV AI camera
 
 ### Audio
 - [DFPlayer Manager](dfplayer_manager.md) - DFPlayer Mini MP3 audio playback over UART

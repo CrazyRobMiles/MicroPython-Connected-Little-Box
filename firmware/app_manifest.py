@@ -27,6 +27,11 @@ APPS = [
         "desc": "Tests an HT16k33 display"
     },
     {
+        "name": "QR Code Display",
+        "file": "App_qr_display",
+        "desc": "Shows QR codes read by an M5Stack UnitV on the M5StickC screen"
+    },
+    {
         "name": "Rotary Encoder Controlled Light",
         "file": "App_lamp",
         "desc": "Uses a Rotary Encoder to control a neopixel panel"
