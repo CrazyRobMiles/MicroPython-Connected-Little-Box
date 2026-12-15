@@ -26,6 +26,7 @@ This directory contains documentation for all Connected Little Box (CLB) manager
 - [Tap Manager](tap_manager.md) - Button tap detection (single, double, triple, long-press)
 - [Tilt Manager](tilt_manager.md) - Tilt-sensor gesture detection (tip, pulse, sequence)
 - [HC-SR04 Manager](hcsr04_manager.md) - Ultrasonic distance sensing with threshold crossing events
+- [RFID Manager](rfid_manager.md) - MFRC522 RFID reader with tag placed and removed events
 - [UnitV Manager](unitv_manager.md) - QR codes and object detections from an M5Stack UnitV AI camera
 
 ### Audio
@@ -34,6 +35,7 @@ This directory contains documentation for all Connected Little Box (CLB) manager
 ### Display & UI
 - [Display Manager](display_manager.md) - LCD and e-ink displays
 - [Lamp Manager](lamp_manager.md) - Lamp control
+- [M5StickC Manager](m5stickc_manager.md) - M5StickC screen power and LCD, with a startup message and text commands
 
 ### System Management
 - [Clock Manager](clock_manager.md) - Time synchronisation
