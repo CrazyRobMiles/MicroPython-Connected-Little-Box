@@ -1,4 +1,4 @@
-version = "2.0.0"
+version = "2.1.0"
 
 from graphics.colours import ColourFadeManager
 from graphics.sprite import Sprite
@@ -26,9 +26,13 @@ class Frame:
 
     def render(self):
         self.clear()
+        panel = self.lightPanel
         for sprite in self.sprites:
             if sprite.enabled:
-                self.lightPanel.render_light(sprite.x, sprite.y, sprite.colour, sprite.brightness, sprite.opacity)
+                if sprite.smooth:
+                    panel.render_light_smooth(sprite.x, sprite.y, sprite.colour, sprite.brightness, sprite.opacity)
+                else:
+                    panel.render_light(sprite.x, sprite.y, sprite.colour, sprite.brightness, sprite.opacity)
 
     def display(self):
         self.lightPanel.display()

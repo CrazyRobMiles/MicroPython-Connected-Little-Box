@@ -1,4 +1,4 @@
-version = "2.0.0"
+version = "2.1.0"
 
 from graphics.colours import BLACK,RED,GREEN,BLUE
 
@@ -30,13 +30,17 @@ class LightPanel:
         if pixeltype == "GRB":
             print("GRB Pixels")
             self.write_col = self.write_grb
+            self.colour_order = (0, 1, 2)   # buffer byte n takes colour[colour_order[n]]
         else:
             self.write_col = self.write_rgb
+            self.colour_order = (1, 0, 2)
             print("RGB Pixels")
     
     def clear_col(self, colour=BLACK):
-        int_col = (int(colour[0]),int(colour[1]),int(colour[2]))
-        self.pixels.fill(int_col)
+        # Same result as self.pixels.fill(colour) (NeoPixel GRB byte order), but
+        # one buffer copy rather than a Python loop over every pixel
+        pattern = bytes((int(colour[1]), int(colour[0]), int(colour[2])))
+        self.buf[:] = pattern * self.map.pixels
         return
 
     def wash_col(self, colour):
@@ -81,6 +85,38 @@ class LightPanel:
         for i in range(0,3):
             dest[p+i]=int(min(255,(dest[p+i]*opacity) + (colour[i]*brightness)))
         return
+
+    def _blend_pixel(self, x, y, colour, weight, keep):
+        # weight and keep are fixed point: 256 = 1.0
+        p = self.get_offset(x, y)
+        dest = self.buf
+        o = self.colour_order
+        v = (dest[p] * keep + colour[o[0]] * weight) >> 8
+        dest[p] = 255 if v > 255 else v
+        v = (dest[p + 1] * keep + colour[o[1]] * weight) >> 8
+        dest[p + 1] = 255 if v > 255 else v
+        v = (dest[p + 2] * keep + colour[o[2]] * weight) >> 8
+        dest[p + 2] = 255 if v > 255 else v
+
+    def render_light_smooth(self, source_x, source_y, colour, brightness, opacity):
+        """Like render_light, but a light between two pixels is shared between
+        them in proportion to how close it is to each, so slow movement glides
+        rather than stepping. x wraps around the panel width (handy for rings).
+        Colours are RGB and the panel brightness is applied, as with write_col."""
+        width = self.map.width
+        x0 = int(source_x // 1)
+        frac = int((source_x - x0) * 256)          # share for the next pixel, 0-256
+        y = int(source_y)
+        scale = int(brightness * self.brightness * 256)
+        cover = int(opacity * 256)
+        w1 = scale * frac >> 8
+        c1 = cover * frac >> 8
+        w0 = scale - w1
+        c0 = cover - c1
+        if w0 or c0:
+            self._blend_pixel(x0 % width, y, colour, w0, 256 - c0)
+        if w1 or c1:
+            self._blend_pixel((x0 + 1) % width, y, colour, w1, 256 - c1)
 
     def show(self):
         self.pixels.write()

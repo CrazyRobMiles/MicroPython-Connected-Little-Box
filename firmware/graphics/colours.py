@@ -1,4 +1,4 @@
-version = "2.0.0"
+version = "2.1.0"
 
 import random
 
@@ -85,6 +85,28 @@ def find_colour_by_char(ch):
 
 def find_random_colour():
     return random.choice(_COLOUR_NAME_LOOKUPS)
+
+def hue_to_rgb(hue, value=1.0):
+    """Fully saturated colour for a hue (degrees, any range) at value 0.0-1.0.
+    Returns an (r, g, b) tuple of ints 0-255. Uses integer maths, as floats
+    are slow on small devices."""
+    h = int(hue) % 360
+    v = int(value * 255) if value != 1.0 else 255
+    seg = h // 60
+    f = h - seg * 60
+    rise = v * f // 60
+    fall = v - rise
+    if seg == 0:
+        return (v, rise, 0)
+    if seg == 1:
+        return (fall, v, 0)
+    if seg == 2:
+        return (0, v, rise)
+    if seg == 3:
+        return (0, fall, v)
+    if seg == 4:
+        return (rise, 0, v)
+    return (v, 0, fall)
 
 class ColourFadeManager():
     def __init__(self):

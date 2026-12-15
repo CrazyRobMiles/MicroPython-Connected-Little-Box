@@ -1,11 +1,15 @@
 # /managers/blink_manager.py
 from managers.base_manager import CLBDeviceManager
+from managers.event import Event
 import machine
 import time
 
 
 class Manager(CLBDeviceManager):
-    version = "2.0.0"
+    version = "2.1.0"
+
+    # DFPlayer sends this unsolicited when a track on the SD card finishes
+    MSG_TF_TRACK_FINISHED = 0x3D
 
     STATE_DISABLED = "disabled"
     STATE_IDLE     = "idle"
@@ -22,6 +26,15 @@ class Manager(CLBDeviceManager):
     def __init__(self, clb):
         super().__init__(clb)
         self.state = self.STATE_IDLE
+        self.df = None
+        self._rx = bytearray()
+        self._last_finished_ms = 0
+        self.events = {
+            "dfplayer.track_finished": Event(
+                name="dfplayer.track_finished",
+                description="The track that was playing has finished",
+                owner=self),
+        }
 
     # ---------------------------------------------------------------------
     # SETUP
@@ -42,6 +55,7 @@ class Manager(CLBDeviceManager):
             self.df.reset()
             self.df.set_source_tf()
             print("Volume loaded as:",self.volume)
+            self.state = self.STATE_OK
             self.set_status(6001, f"DfPlayer manager OK")
 
         except Exception as e:
@@ -52,8 +66,40 @@ class Manager(CLBDeviceManager):
     # UPDATE LOOP
     # ---------------------------------------------------------------------
     def update(self):
-        if not self.enabled:
+        if not self.enabled or self.df is None:
             return
+        self._check_messages()
+
+    def _check_messages(self):
+        """Collect any frames the DFPlayer has sent and publish track finished events."""
+        uart = self.df.uart
+        n = uart.any()
+        if not n:
+            return
+        self._rx.extend(uart.read(n))
+
+        buf = self._rx
+        while len(buf) >= 10:
+            if buf[0] != DFPlayer._START:
+                buf = buf[1:]
+                continue
+            frame = buf[:10]
+            buf = buf[10:]
+            if frame[9] != DFPlayer._END:
+                continue
+            if frame[3] == self.MSG_TF_TRACK_FINISHED:
+                # The DFPlayer usually sends this message twice - only report it once
+                now = time.ticks_ms()
+                if time.ticks_diff(now, self._last_finished_ms) > 500:
+                    self._last_finished_ms = now
+                    track = (frame[5] << 8) | frame[6]
+                    self.events["dfplayer.track_finished"].publish({"track": track})
+        self._rx = buf
+
+    def get_published_events(self):
+        return [
+            {"name": "dfplayer.track_finished", "description": "The track that was playing has finished"},
+        ]
 
 
     # ---------------------------------------------------------------------
@@ -83,6 +129,8 @@ class Manager(CLBDeviceManager):
         self.df.eq(DFPlayer.EQ_BASS)
         
     def stop(self):
+        if self.df is None:
+            return
         self.df.stop()
         
     def set_volume(self,volume):

@@ -5,16 +5,16 @@ import random
 import machine
 import neopixel
 import sys
-from graphics.colours import find_random_colour,colour_name_lookup
+from graphics.colours import find_random_colour,colour_name_lookup,BLACK
 from graphics.sprite import Sprite
 from graphics.text import TextManager
 from graphics.light_panel import LightPanel
 from graphics.frame import Frame
 from graphics.coord_map import CoordMap
-from graphics.animations import anim_wandering_sprites,anim_robot_sprites
+from graphics.animations import anim_wandering_sprites,anim_robot_sprites,anim_spinner
 
 class Manager(CLBDeviceManager):
-    version = "2.0.0"
+    version = "2.1.0"
 
     STATE_PAUSED = "paused"
 
@@ -119,7 +119,8 @@ class Manager(CLBDeviceManager):
             "fill": ("Fill display with colour: fill(r, g, b)", self.command_fill_display),
             "set_rgb": ("Set pixel colour: set_rgb(x, y, r, g, b)", self.command_set_pixel_rgb),
             "set_brightness": ("Set brightness (0.0-1.0): set_brightness(b)", self.command_set_pixel_brightness),
-            "animate": ("Begin animation", self.command_animate),
+            "animate": ("Begin animation: animate(type, ...) type is wandering, robot or spinner", self.command_animate),
+            "stop_animation": ("Stop the animation and clear the pixels", self.command_stop_animation),
             "show": ("Refresh pixel display", self.command_show),
             "clock": ("Display time on pixels", self.command_clock),
             "pause": ("Pause animation", self.command_pause_animation),
@@ -177,13 +178,27 @@ class Manager(CLBDeviceManager):
     def command_show_text(self,x=0, y=0, r=100, g=100, b=100,text="hello world"):
         self.text.start_text_display(text=text,colour=(r,g,b),steps=2,x=x,y=y,scroll_count=1)
 
-    def command_animate(self,type):
+    def command_animate(self,type,**options):
         if type=="wandering":
             anim_wandering_sprites(self.frame,no_of_sprites=100)
             self.animation="wandering"
-        if type=="robot":
+        elif type=="robot":
             anim_robot_sprites(self.frame)
             self.animation="robot"
+        elif type=="spinner":
+            anim_spinner(self.frame, **options)
+            self.animation="spinner"
+        else:
+            print(f"[Pixel] Unknown animation '{type}' - use wandering, robot or spinner")
+            return
+        self.animation_paused = False
+
+    def command_stop_animation(self):
+        self.animation = "None"
+        self.frame.clear_sprites()
+        self.frame.background_manager.set_col(BLACK)
+        self.lightPanel.clear_col()
+        self.lightPanel.show()
 
     def command_test(self):
         print("Testing pixels")

@@ -32,6 +32,11 @@ APPS = [
         "desc": "Shows QR codes read by an M5Stack UnitV on the M5StickC screen"
     },
     {
+        "name": "RFID Record Player",
+        "file": "App_record_player",
+        "desc": "Plays a track from a DFPlayer when an RFID record is placed on the reader, with a spinning neopixel ring"
+    },
+    {
         "name": "Rotary Encoder Controlled Light",
         "file": "App_lamp",
         "desc": "Uses a Rotary Encoder to control a neopixel panel"
