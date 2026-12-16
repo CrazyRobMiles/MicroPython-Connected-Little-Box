@@ -13,17 +13,28 @@ class Manager(CLBDeviceManager):
         QR <payload>                       -> unitv.qrcode
         OBJ n class,x,y,w,h,conf ...       -> unitv.objects (when the set of
                                               detected classes changes)
+        MODE qr | MODE obj                 -> unitv.mode (when the mode changes)
+        HELLO UnitV <version>              the UnitV has just started
+        ERR <text>                         the UnitV rejected a command
 
     In a QR payload, \\n, \\r and \\\\ are escapes for newline, carriage
     return and backslash; the manager turns them back into the real
     characters before publishing.
+
+    The combined UnitV boot.py switches between QR reading and object
+    detection when it is sent "MODE QR" or "MODE OBJ"; use the mode command.
+    If start_mode is set, the manager sends it at setup and again whenever
+    the UnitV says HELLO, so the UnitV ends up in that mode whichever board
+    starts first.
 
     Default wiring (M5StickC Grove port, UnitV powered separately):
         UnitV TX -> G32 (rx_pin), UnitV RX <- G33 (tx_pin), GND - GND
     Leave the red 5V wire unconnected if both boards have their own USB power.
     """
 
-    version = "1.0.0"
+    version = "1.1.0"
+
+    MODES = ("qr", "obj")
 
     MAX_LINE = 512          # longest line kept; anything longer is dropped
     MAX_LINES_PER_UPDATE = 8
@@ -33,6 +44,7 @@ class Manager(CLBDeviceManager):
         "baud": 115200,
         "rx_pin": 32,
         "tx_pin": 33,
+        "start_mode": "",   # "qr", "obj", or "" to keep the mode saved on the UnitV
         "debug": False,
     }
 
@@ -47,6 +59,8 @@ class Manager(CLBDeviceManager):
         self._object_classes = ()     # sorted class names in the last detection set
         self.lines_received = 0
         self.last_line_ms = None
+        self.mode = None              # mode last reported by the UnitV
+        self.unitv_version = None     # from the UnitV's HELLO line
 
     # ------------------------------------------------------------------ setup
 
@@ -66,6 +80,10 @@ class Manager(CLBDeviceManager):
                 name="unitv.objects",
                 description="The set of object classes the UnitV can see changed (data: list of detections)",
                 owner=self),
+            "unitv.mode": Event(
+                name="unitv.mode",
+                description="The UnitV changed mode (data: 'qr' or 'obj')",
+                owner=self),
         }
 
         try:
@@ -78,6 +96,7 @@ class Manager(CLBDeviceManager):
             self.state = self.STATE_OK
             self.set_status(8101, f"UnitV UART {s['uart_id']} at {s['baud']} baud "
                                   f"(rx G{s['rx_pin']}, tx G{s['tx_pin']})")
+            self._send_start_mode()
         except Exception as e:
             sys.print_exception(e)
             self.uart = None
@@ -129,6 +148,36 @@ class Manager(CLBDeviceManager):
             self._on_qrcode(self._unescape(line[3:]))
         elif line.startswith("OBJ "):
             self._on_objects(line)
+        elif line.startswith("MODE "):
+            self._on_mode(line[5:].strip().lower())
+        elif line.startswith("HELLO "):
+            version = line[6:].strip()
+            if version.startswith("UnitV "):
+                version = version[6:]
+            self.unitv_version = version
+            self.set_status(8106, f"UnitV started: version {self.unitv_version}")
+            self._send_start_mode()
+        elif line.startswith("ERR "):
+            self.set_status(8107, f"UnitV error: {line[4:]}")
+
+    def _on_mode(self, mode):
+        if mode not in self.MODES or mode == self.mode:
+            return
+        self.mode = mode
+        self.set_status(8108, f"UnitV mode: {mode}")
+        if mode != "obj" and self._object_classes:
+            # Nothing is being detected any more, so say so
+            self.objects = []
+            self._object_classes = ()
+            self.events["unitv.objects"].publish([])
+        self.events["unitv.mode"].publish(mode)
+
+    def _send_start_mode(self):
+        mode = str(self.settings.get("start_mode") or "").strip().lower()
+        if mode in self.MODES:
+            self._write_line("MODE " + mode)
+        else:
+            self._write_line("MODE")   # just ask which mode it is in
 
     def _on_qrcode(self, payload):
         self.last_qrcode = payload
@@ -183,6 +232,7 @@ class Manager(CLBDeviceManager):
             "objects": ("Show the objects currently detected", self.command_objects),
             "info": ("Show UnitV link statistics", self.command_info),
             "send": ("Send a line of text to the UnitV: send(text)", self.command_send),
+            "mode": ("Set the UnitV mode: mode('qr') or mode('obj'); mode() shows it", self.command_mode),
         }
 
     def command_qrcode(self):
@@ -201,14 +251,33 @@ class Manager(CLBDeviceManager):
             age = "never"
         else:
             age = f"{time.ticks_diff(time.ticks_ms(), self.last_line_ms)} ms ago"
-        print(f"[unitv] {self.lines_received} lines received, last {age}")
+        print(f"[unitv] {self.lines_received} lines received, last {age}; "
+              f"mode {self.mode or 'unknown'}, UnitV {self.unitv_version or 'unknown'}")
         return self.lines_received
 
     def command_send(self, text):
+        self._write_line(str(text))
+
+    def command_mode(self, mode=None):
+        """With no argument, show the mode last reported and ask the UnitV
+        to report it again. With 'qr' or 'obj', switch the UnitV to it; the
+        unitv.mode event fires when the UnitV confirms."""
+        if mode is None:
+            print(f"[unitv] Mode: {self.mode or 'unknown'}")
+            self._write_line("MODE")
+            return self.mode
+        mode = str(mode).strip().lower()
+        if mode not in self.MODES:
+            print(f"[unitv] Unknown mode {mode!r}: use 'qr' or 'obj'")
+            return self.mode
+        self._write_line("MODE " + mode)
+        return mode
+
+    def _write_line(self, text):
         if self.uart is None:
             print("[unitv] UART not available")
             return
-        self.uart.write(str(text) + "\n")
+        self.uart.write(text + "\n")
 
     # ------------------------------------------------------------------ events
 
@@ -216,6 +285,7 @@ class Manager(CLBDeviceManager):
         return [
             {"name": "unitv.qrcode", "description": "The UnitV read a QR code (data: payload text)"},
             {"name": "unitv.objects", "description": "The set of object classes the UnitV can see changed (data: list of detections)"},
+            {"name": "unitv.mode", "description": "The UnitV changed mode (data: 'qr' or 'obj')"},
         ]
 
     def teardown(self):
