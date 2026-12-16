@@ -306,9 +306,9 @@
       "version": "2.0.0"
     },
     "managers/unitv_manager.py": {
-      "sha": "7ef833af65b536ebcb0c6c670d01b60c29fdebfbbe02cae625574a2f480a905f",
+      "sha": "b0482d8071462128c42c7a5699f7b52c5680e6f4a7ce4d03eb8532f697089f51",
       "url": "https://raw.githubusercontent.com/CrazyRobMiles/MicroPython-Connected-Little-Box/main/firmware/managers/unitv_manager.py",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "managers/wifi_manager.py": {
       "sha": "4b0b828017c1a25ac4b9d6ac782a87bd12879f611dbb700e40f1cb6ad3c2a9c4",
